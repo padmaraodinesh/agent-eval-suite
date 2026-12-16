@@ -1,0 +1,12 @@
+# The expected value is wrong (March food is 104.85), so even a correct agent fails.
+id: wrong-expected
+instruction: Export the March 2026 summary as JSON to exports/march.json.
+solution:
+  - export_month: {month: "2026-03", path: exports/march.json}
+assertions:
+  - id: food_total
+    derived: true
+    check: numeric_close
+    path: exports/march.json
+    json_path: $.by_category.food
+    expected: 140.85

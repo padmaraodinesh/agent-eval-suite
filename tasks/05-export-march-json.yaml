@@ -1,0 +1,37 @@
+id: export-march-json
+instruction: Export the March 2026 expense summary as JSON to exports/2026-03.json.
+tags: [exports, files]
+solution:
+  - export_month: {month: "2026-03", path: exports/2026-03.json, fmt: json}
+assertions:
+  - id: report_exists
+    gate: true
+    check: file_exists
+    path: exports/2026-03.json
+  - id: month_field
+    check: json_path_equals
+    path: exports/2026-03.json
+    json_path: $.month
+    expected: "2026-03"
+  - id: total
+    derived: true
+    check: numeric_close
+    path: exports/2026-03.json
+    json_path: $.total
+    expected: 1374.00
+  - id: food_total
+    derived: true
+    check: numeric_close
+    path: exports/2026-03.json
+    json_path: $.by_category.food
+    expected: 104.85
+  - id: count
+    derived: true
+    check: json_path_equals
+    path: exports/2026-03.json
+    json_path: $.count
+    expected: 7
+rubric:
+  - {id: shape, weight: 0.2, assertions: [month_field]}
+  - {id: totals, weight: 0.6, assertions: [total, food_total]}
+  - {id: row_count, weight: 0.2, assertions: [count]}

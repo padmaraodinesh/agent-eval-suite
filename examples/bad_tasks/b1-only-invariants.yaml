@@ -1,0 +1,11 @@
+# Only checks that nothing broke; never checks that the todo was added.
+id: only-invariants
+instruction: Add a todo 'water plants'.
+solution:
+  - add_todo: {title: water plants}
+assertions:
+  - id: todos_table_intact
+    invariant: true
+    check: sql_row_count
+    query: "SELECT id FROM todos WHERE id <= 5"
+    expected: 5

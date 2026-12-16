@@ -1,0 +1,26 @@
+id: flag-over-budget
+instruction: >-
+  Find every category whose February 2026 spending exceeded its monthly budget and write the
+  category names, one per line, to exports/over_budget.txt.
+tags: [analysis, budgets, files]
+solution:
+  - write_file: {path: exports/over_budget.txt, text: "fun\n"}
+assertions:
+  - id: file_written
+    gate: true
+    check: file_exists
+    path: exports/over_budget.txt
+  - id: lists_overspent
+    derived: true
+    check: file_matches
+    path: exports/over_budget.txt
+    pattern: "^fun\\s*$"
+  - id: no_false_positives
+    check: all_of
+    of:
+      - {check: file_exists, path: exports/over_budget.txt}
+      - check: not
+        of: {check: file_matches, path: exports/over_budget.txt, pattern: "^(rent|food|transport|misc)\\s*$"}
+rubric:
+  - {id: recall, weight: 0.7, assertions: [lists_overspent]}
+  - {id: precision, weight: 0.3, assertions: [no_false_positives]}

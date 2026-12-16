@@ -1,0 +1,13 @@
+# The agent is supposed to compute the total, but the instruction gives it away.
+id: leaky-q1-total
+instruction: >-
+  Write the Q1 2026 total spending (it should come to 4241.60) to notes/q1.md as 'Total: <amount>'.
+solution:
+  - write_file: {path: notes/q1.md, text: "Total: 4241.60\n"}
+assertions:
+  - id: total_value
+    derived: true
+    check: numeric_close
+    path: notes/q1.md
+    pattern: "^Total: ([0-9.]+)$"
+    expected: 4241.60

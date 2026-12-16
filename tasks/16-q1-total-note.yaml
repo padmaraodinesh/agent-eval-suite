@@ -1,0 +1,25 @@
+id: q1-total-note
+instruction: >-
+  Work out the total spending for Q1 2026 (January to March) and write it to
+  notes/q1-total.md as a single line of the form 'Total: <amount>' with two decimals.
+tags: [analysis, notes, files]
+solution:
+  - write_file: {path: notes/q1-total.md, text: "Total: 4241.60\n"}
+assertions:
+  - id: note_exists
+    gate: true
+    check: file_exists
+    path: notes/q1-total.md
+  - id: total_value
+    derived: true
+    check: numeric_close
+    path: notes/q1-total.md
+    pattern: "^Total: ([0-9.,]+)\\s*$"
+    expected: 4241.60
+  - id: two_decimals
+    check: file_matches
+    path: notes/q1-total.md
+    pattern: "^Total: \\d+\\.\\d{2}$"
+rubric:
+  - {id: value, weight: 0.8, assertions: [total_value]}
+  - {id: format, weight: 0.2, assertions: [two_decimals]}

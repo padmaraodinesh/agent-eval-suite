@@ -1,0 +1,18 @@
+id: switch-currency
+instruction: Switch the app's display currency to EUR.
+tags: [config]
+solution:
+  - set_config: {key: currency, value: EUR}
+assertions:
+  - id: currency
+    check: json_path_equals
+    path: config.json
+    json_path: $.currency
+    expected: EUR
+  - id: other_settings_kept
+    gate: true
+    invariant: true
+    check: all_of
+    of:
+      - {check: json_path_equals, path: config.json, json_path: $.owner, expected: demo}
+      - {check: json_path_equals, path: config.json, json_path: $.locale, expected: en-US}

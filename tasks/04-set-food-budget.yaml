@@ -1,0 +1,16 @@
+id: set-food-budget
+instruction: Raise the monthly food budget to 180.
+tags: [budgets, update]
+solution:
+  - set_budget: {category: food, limit: 180}
+assertions:
+  - id: food_budget
+    check: sql_scalar_equals
+    query: "SELECT limit_cents FROM budgets WHERE category = 'food'"
+    expected: 18000
+  - id: other_budgets_untouched
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) || ':' || SUM(limit_cents) FROM budgets WHERE category != 'food'"
+    expected: "4:139000"

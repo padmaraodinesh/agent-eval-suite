@@ -1,0 +1,18 @@
+# Misspelled check name, a rubric that sums to 0.8 and references a missing assertion.
+id: typo-and-weights
+instruction: Export February 2026 as JSON to exports/2026-02.json.
+solution:
+  - export_month: {month: "2026-02", path: exports/2026-02.json}
+assertions:
+  - id: exists
+    check: file_exsts
+    path: exports/2026-02.json
+  - id: total
+    derived: true
+    check: numeric_close
+    path: exports/2026-02.json
+    json_path: $.total
+    expected: 1471.65
+rubric:
+  - {id: file, weight: 0.5, assertions: [exists]}
+  - {id: numbers, weight: 0.3, assertions: [totl]}

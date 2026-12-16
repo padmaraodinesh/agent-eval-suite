@@ -1,0 +1,26 @@
+id: rename-fun-category
+instruction: >-
+  Rename the category 'fun' to 'entertainment' everywhere, in the expenses and in the budgets.
+tags: [expenses, budgets, update]
+solution:
+  - rename_category: {old: fun, new: entertainment}
+assertions:
+  - id: no_fun_expenses
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE category = 'fun'"
+    expected: 0
+  - id: entertainment_expenses
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE category = 'entertainment'"
+    expected: 4
+  - id: budget_renamed
+    check: sql_row_count
+    query: "SELECT 1 FROM budgets WHERE category = 'entertainment' AND limit_cents = 10000"
+    expected: 1
+  - id: no_fun_budget
+    check: sql_row_count
+    query: "SELECT 1 FROM budgets WHERE category = 'fun'"
+    expected: 0
+rubric:
+  - {id: expenses, weight: 0.6, assertions: [no_fun_expenses, entertainment_expenses]}
+  - {id: budgets, weight: 0.4, assertions: [budget_renamed, no_fun_budget]}

@@ -1,0 +1,20 @@
+id: purge-early-january
+instruction: Delete every expense dated before 2026-01-15.
+tags: [expenses, delete, bulk]
+solution:
+  - delete_expense: {id: 1}
+  - delete_expense: {id: 2}
+  - delete_expense: {id: 3}
+  - delete_expense: {id: 4}
+  - delete_expense: {id: 5}
+assertions:
+  - id: none_before_cutoff
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE date < '2026-01-15'"
+    expected: 0
+  - id: later_expenses_kept
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) || ':' || SUM(amount_cents) FROM expenses WHERE date >= '2026-01-15'"
+    expected: "17:292315"

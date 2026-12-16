@@ -1,0 +1,16 @@
+id: complete-taxes-todo
+instruction: Mark the 'file taxes' todo as done.
+tags: [todos, update]
+solution:
+  - complete_todo: {id: 1}
+assertions:
+  - id: taxes_done
+    check: sql_scalar_equals
+    query: "SELECT done FROM todos WHERE title = 'file taxes'"
+    expected: 1
+  - id: other_todos_untouched
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT group_concat(id || ':' || done, ',') FROM (SELECT id, done FROM todos WHERE title != 'file taxes' ORDER BY id)"
+    expected: "2:0,3:1,4:1,5:0"

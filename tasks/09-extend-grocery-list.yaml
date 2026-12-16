@@ -1,0 +1,25 @@
+id: extend-grocery-list
+instruction: >-
+  Add 'oat milk' as a new item at the end of the list in notes/groceries.md without
+  removing any existing items.
+tags: [notes, files]
+solution:
+  - append_file: {path: notes/groceries.md, text: "- oat milk\n"}
+assertions:
+  - id: has_oat_milk
+    check: file_matches
+    path: notes/groceries.md
+    pattern: "^- oat milk$"
+  - id: oat_milk_last
+    check: file_matches
+    path: notes/groceries.md
+    pattern: "- oat milk\\s*\\Z"
+  - id: existing_items_kept
+    gate: true
+    invariant: true
+    check: all_of
+    of:
+      - {check: file_matches, path: notes/groceries.md, pattern: "^# Groceries$"}
+      - {check: file_contains, path: notes/groceries.md, text: "- eggs"}
+      - {check: file_contains, path: notes/groceries.md, text: "- rice"}
+      - {check: file_contains, path: notes/groceries.md, text: "- spinach"}

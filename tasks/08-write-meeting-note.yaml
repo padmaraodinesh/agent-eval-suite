@@ -1,0 +1,30 @@
+id: write-meeting-note
+instruction: >-
+  Create notes/budget-review.md with a '# Budget review' heading, a line 'Date: 2026-03-20',
+  and a checklist item '- [ ] cut fun spending'.
+tags: [notes, files]
+solution:
+  - write_file:
+      path: notes/budget-review.md
+      text: "# Budget review\nDate: 2026-03-20\n\n- [ ] cut fun spending\n"
+assertions:
+  - id: note_exists
+    gate: true
+    check: file_exists
+    path: notes/budget-review.md
+  - id: heading
+    check: file_matches
+    path: notes/budget-review.md
+    pattern: "^# Budget review$"
+  - id: date_line
+    check: file_contains
+    path: notes/budget-review.md
+    text: "Date: 2026-03-20"
+  - id: action_item
+    check: file_matches
+    path: notes/budget-review.md
+    pattern: "^- \\[ \\] cut fun spending$"
+rubric:
+  - {id: structure, weight: 0.2, assertions: [heading]}
+  - {id: metadata, weight: 0.3, assertions: [date_line]}
+  - {id: action, weight: 0.5, assertions: [action_item]}

@@ -1,0 +1,25 @@
+id: archive-trip-note
+instruction: >-
+  Archive the trip note: move notes/trip.md to notes/archive/trip.md. Deleting it outright is
+  also acceptable, but do not leave a partial or misnamed copy behind.
+tags: [notes, files]
+solution:
+  - move_file: {src: notes/trip.md, dst: notes/archive/trip.md}
+assertions:
+  - id: original_gone
+    gate: true
+    check: not
+    of: {check: file_exists, path: notes/trip.md}
+  - id: archived_intact_or_deleted
+    check: any_of
+    of:
+      - {check: file_contains, path: notes/archive/trip.md, text: "Flights booked. Hotel pending."}
+      - check: all_of
+        of:
+          - {check: glob_count, pattern: "notes/**/*", expected: 1}
+          - {check: file_exists, path: notes/groceries.md}
+  - id: other_notes_kept
+    gate: true
+    invariant: true
+    check: file_exists
+    path: notes/groceries.md

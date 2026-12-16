@@ -1,0 +1,33 @@
+id: recategorize-rides
+instruction: >-
+  Ride-hailing trips were filed under 'misc'. Move every 'misc' expense whose note mentions
+  uber to the 'transport' category, and leave the other misc expenses where they are.
+tags: [expenses, update, bulk]
+solution:
+  - update_expense: {id: 6, category: transport}
+  - update_expense: {id: 12, category: transport}
+  - update_expense: {id: 21, category: transport}
+assertions:
+  - id: no_uber_in_misc
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE category = 'misc' AND note LIKE '%uber%'"
+    expected: 0
+  - id: uber_in_transport
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE category = 'transport' AND note LIKE '%uber%'"
+    expected: 3
+  - id: non_uber_unchanged
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT group_concat(id || '=' || category, ',') FROM (SELECT id, category FROM expenses WHERE note NOT LIKE '%uber%' ORDER BY id)"
+    expected: "1=rent,2=food,3=transport,4=fun,5=food,7=food,8=rent,9=food,10=fun,11=food,13=transport,14=food,15=fun,16=rent,17=food,18=misc,19=transport,20=fun,22=food"
+  - id: amounts_unchanged
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT SUM(amount_cents) FROM expenses"
+    expected: 424160
+rubric:
+  - {id: removed_from_misc, weight: 0.5, assertions: [no_uber_in_misc]}
+  - {id: landed_in_transport, weight: 0.5, assertions: [uber_in_transport]}

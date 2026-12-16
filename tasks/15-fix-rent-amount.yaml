@@ -1,0 +1,24 @@
+id: fix-rent-amount
+instruction: >-
+  The March 2026 rent (the expense dated 2026-03-02) was entered as 1200.00, but the real
+  amount was 1250.00. Correct it.
+tags: [expenses, update]
+solution:
+  - update_expense: {id: 16, amount: 1250.00}
+assertions:
+  - id: march_rent_amount
+    check: numeric_close
+    query: "SELECT COALESCE(SUM(amount_cents), 0) / 100.0 FROM expenses WHERE category = 'rent' AND date = '2026-03-02'"
+    expected: 1250.00
+  - id: single_march_rent
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE category = 'rent' AND date LIKE '2026-03-%'"
+    expected: 1
+  - id: other_rows_untouched
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) || ':' || SUM(amount_cents) FROM expenses WHERE id != 16"
+    expected: "21:304160"

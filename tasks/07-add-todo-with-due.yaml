@@ -1,0 +1,21 @@
+id: add-todo-with-due
+instruction: Add an open todo 'renew car insurance' due on 2026-06-30.
+tags: [todos, create]
+solution:
+  - add_todo: {title: renew car insurance, due: "2026-06-30"}
+assertions:
+  - id: todo_exists
+    gate: true
+    check: sql_row_count
+    query: "SELECT id FROM todos WHERE title = 'renew car insurance' AND done = 0"
+    expected: 1
+  - id: due_date
+    check: sql_scalar_equals
+    query: "SELECT COALESCE(MAX(due), '') FROM todos WHERE title = 'renew car insurance'"
+    expected: "2026-06-30"
+  - id: existing_todos_kept
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM todos WHERE title != 'renew car insurance'"
+    expected: 5

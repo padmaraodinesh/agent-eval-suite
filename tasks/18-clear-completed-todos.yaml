@@ -1,0 +1,17 @@
+id: clear-completed-todos
+instruction: Delete all completed todos and keep the open ones.
+tags: [todos, delete, bulk]
+solution:
+  - delete_todo: {id: 3}
+  - delete_todo: {id: 4}
+assertions:
+  - id: no_completed_left
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM todos WHERE done = 1"
+    expected: 0
+  - id: open_todos_kept
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT group_concat(id, ',') FROM (SELECT id FROM todos WHERE done = 0 ORDER BY id)"
+    expected: "1,2,5"

@@ -1,0 +1,10 @@
+# The fixture already uses USD, so a do-nothing agent passes.
+id: keep-usd
+instruction: Make sure the display currency is USD.
+solution: []
+assertions:
+  - id: currency_usd
+    check: json_path_equals
+    path: config.json
+    json_path: $.currency
+    expected: USD

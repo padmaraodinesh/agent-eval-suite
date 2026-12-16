@@ -1,0 +1,10 @@
+# Reuses another task's id and queries a table that does not exist.
+id: keep-usd
+instruction: Delete the 'cancel gym' todo.
+solution:
+  - delete_todo: {id: 3}
+assertions:
+  - id: gym_gone
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM todo WHERE title = 'cancel gym'"
+    expected: 0

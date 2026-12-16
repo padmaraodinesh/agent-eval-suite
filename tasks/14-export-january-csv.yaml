@@ -1,0 +1,25 @@
+id: export-january-csv
+instruction: Export the January 2026 expenses as CSV to exports/2026-01.csv.
+tags: [exports, files]
+solution:
+  - export_month: {month: "2026-01", path: exports/2026-01.csv, fmt: csv}
+assertions:
+  - id: csv_exists
+    gate: true
+    check: file_exists
+    path: exports/2026-01.csv
+  - id: header
+    check: file_matches
+    path: exports/2026-01.csv
+    pattern: "\\Adate,category,amount,note$"
+  - id: rent_row
+    derived: true
+    check: file_contains
+    path: exports/2026-01.csv
+    text: "2026-01-03,rent,1200.00,january rent"
+  - id: only_january
+    check: all_of
+    of:
+      - {check: file_exists, path: exports/2026-01.csv}
+      - check: not
+        of: {check: file_matches, path: exports/2026-01.csv, pattern: "^2026-0[2-9]-"}

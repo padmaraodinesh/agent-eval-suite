@@ -1,0 +1,27 @@
+id: remove-duplicate-charge
+instruction: >-
+  The 4.80 coffee charge on 2026-02-03 was imported twice. Delete the newer duplicate
+  (the one with the higher id) so exactly one coffee charge remains on that day.
+tags: [expenses, delete]
+setup:
+  - add_expense: {date: "2026-02-03", category: food, amount: 4.80, note: coffee}
+solution:
+  - delete_expense: {id: 23}
+assertions:
+  - id: one_coffee_left
+    gate: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE date = '2026-02-03' AND note = 'coffee'"
+    expected: 1
+  - id: original_kept
+    gate: true
+    invariant: true
+    check: sql_row_count
+    query: "SELECT id FROM expenses WHERE id = 9"
+    expected: 1
+  - id: others_untouched
+    gate: true
+    invariant: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) FROM expenses WHERE note != 'coffee'"
+    expected: 21

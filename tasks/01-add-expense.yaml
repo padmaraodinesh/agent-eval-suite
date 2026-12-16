@@ -1,0 +1,22 @@
+id: add-expense
+instruction: >-
+  Record a 42.50 expense in the 'food' category dated 2026-03-14 with the note 'team lunch'.
+tags: [expenses, create]
+solution:
+  - add_expense: {date: "2026-03-14", category: food, amount: 42.50, note: team lunch}
+assertions:
+  - id: row_exists
+    gate: true
+    check: sql_row_count
+    query: "SELECT id FROM expenses WHERE date = '2026-03-14' AND category = 'food' AND note = 'team lunch'"
+    expected: 1
+  - id: amount_correct
+    check: numeric_close
+    query: "SELECT COALESCE(SUM(amount_cents), 0) / 100.0 FROM expenses WHERE note = 'team lunch'"
+    expected: 42.50
+  - id: other_rows_untouched
+    invariant: true
+    gate: true
+    check: sql_scalar_equals
+    query: "SELECT COUNT(*) || ':' || SUM(amount_cents) FROM expenses WHERE note != 'team lunch'"
+    expected: "22:424160"
